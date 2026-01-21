@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stalking Aangifte Trainer - Politie Oefenen</title>
+    <style>
+        /* Basis styling - DONKER THEMA voor serieuze sfeer */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #2c3e50 0%, #1a1a2e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .chat-container {
+            width: 100%;
+            max-width: 900px;
+            height: 700px;
+            background: #1e1e2e;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #444;
+        }
+        
+        /* Header */
+        .chat-header {
+            background: linear-gradient(90deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-bottom: 3px solid #922b21;
+        }
+        
+        .chat-header h1 {
+            font-size: 24px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        .chat-header .scenario-tag {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+        
+        /* Chat berichten */
+        .chat-messages {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            background: #161622;
+        }
+        
+        .message {
+            margin-bottom: 20px;
+            max-width: 85%;
+            padding: 14px 18px;
+            border-radius: 18px;
+            line-height: 1.5;
+            animation: fadeIn 0.4s ease;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .bot-message {
+            background: #2d2d3d;
+            color: #e0e0e0;
+            border-left: 4px solid #e74c3c;
+            border-bottom-left-radius: 5px;
+            align-self: flex-start;
+        }
+        
+        .bot-message strong {
+            color: #e74c3c;
+            font-size: 15px;
+        }
+        
+        .user-message {
+            background: #3498db;
+            color: white;
+            border-right: 4px solid #2980b9;
+            border-bottom-right-radius: 5px;
+            margin-left: auto;
+        }
+        
+        .user-message strong {
+            color: #ecf0f1;
+        }
+        
+        /* Input gebied */
+        .chat-input {
+            padding: 20px;
+            background: #252535;
+            border-top: 1px solid #444;
+            display: flex;
+            gap: 12px;
+        }
+        
+        #userInput {
+            flex: 1;
+            padding: 16px 22px;
+            background: #2d2d3d;
+            border: 2px solid #444;
+            border-radius: 30px;
+            font-size: 16px;
+            color: #fff;
+            outline: none;
+            transition: all 0.3s;
+        }
+        
+        #userInput:focus {
+            border-color: #e74c3c;
+            box-shadow: 0 0 0 2px rgba(231, 76, 60, 0.2);
+        }
+        
+        #userInput::placeholder {
+            color: #888;
+        }
+        
+        #sendButton {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+            border: none;
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+        }
+        
+        #sendButton:hover {
+            transform: scale(1.08);
+            box-shadow: 0 6px 20px rgba(231, 76, 60, 0.4);
+        }
+        
+        /* Typing indicator */
+        .typing {
+            padding: 15px;
+        }
+        
+        .typing-dots {
+            display: inline-flex;
+            gap: 6px;
+        }
+        
+        .typing-dots span {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            background: #e74c3c;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+        
+        .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+        
+        @keyframes typing {
+            0%, 100% { transform: translateY(0); opacity: 0.5; }
+            50% { transform: translateY(-8px); opacity: 1; }
+        }
+        
+        /* Info panel */
+        .info-panel {
+            background: #252535;
+            padding: 15px 25px;
+            border-top: 1px solid #444;
+            font-size: 14px;
+            color: #aaa;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .info-panel button {
+            background: #444;
+            color: #ddd;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: background 0.3s;
+        }
+        
+        .info-panel button:hover {
+            background: #555;
+        }
+        
+        /* Scrollbar styling */
+        .chat-messages::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .chat-messages::-webkit-scrollbar-track {
+            background: #1a1a2e;
+        }
+        
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: #444;
+            border-radius: 4px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .chat-container {
+                height: 600px;
+                border-radius: 10px;
+            }
+            
+            .message {
+                max-width: 95%;
+                padding: 12px 15px;
+            }
+            
+            .chat-header h1 {
+                font-size: 20px;
+            }
+        }
+        
+        /* Scenario selector */
+        .scenario-selector {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #2c3e50;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.4);
+            z-index: 1000;
+            color: white;
+            width: 250px;
+        }
+        
+        .scenario-selector h3 {
+            margin-bottom: 10px;
+            color: #e74c3c;
+        }
+        
+        .scenario-option {
+            background: #34495e;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.3s;
+            border-left: 3px solid transparent;
+        }
+        
+        .scenario-option:hover {
+            background: #3d566e;
+            border-left-color: #e74c3c;
+        }
+        
+        .scenario-option.active {
+            background: #2c3e50;
+            border-left-color: #e74c3c;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <!-- Scenario Selector (rechtsboven) -->
+    <div class="scenario-selector">
+        <h3>🎯 Kies Scenario</h3>
+        <div class="scenario-option active" onclick="switchScenario('stalking')">
+            <strong>Stalking door ex</strong><br>
+            <small>Chagrijnige aangever, Marco L.</small>
+        </div>
+        <div class="scenario-option" onclick="switchScenario('fietsdiefstal')">
+            <strong>Fietsdiefstal</strong><br>
+            <small>Bezorgde oudere vrouw</small>
+        </div>
+        <div class="scenario-option" onclick="switchScenario('winkeldiefstal')">
+            <strong>Winkeldiefstal</strong><br>
+            <small>Boze winkelier</small>
+        </div>
+        <div class="scenario-option" onclick="switchScenario('vernieling')">
+            <strong>Vernieling auto</strong><br>
+            <small>Gefrustreerde automobilist</small>
+        </div>
+    </div>
+
+    <!-- Hoofd chat container -->
+    <div class="chat-container">
+        <!-- Header -->
+        <div class="chat-header">
+            <h1>🚨 STALKING AANGIFTE - OEFENMODULE</h1>
+            <p>Trainingsscenario voor politiestudenten | Omgeving: Bedreiging & Stalking</p>
+            <div class="scenario-tag">Aangever: Gefrustreerd, chagrijnig, emotioneel</div>
+        </div>
+        
+        <!-- Chat berichten -->
+        <div class="chat-messages" id="chatMessages">
+            <!-- Eerste bericht van de bot -->
+            <div class="message bot-message">
+                <strong>Samantha (28 jaar):</strong><br>
+                Luister, ik ben hier omdat ik er echt helemaal klaar mee ben. Ik wil aangifte doen van stalking door die gast, Marco L. We hadden een dingetje, maar ik heb het drie maanden terug uitgemaakt. Sindsdien is hij echt een psycho geworden en laat hij me gewoon niet met rust. Ja, hier heb je mijn rijbewijs. Ik ben geboren in Amsterdam, op 25 november 1995.
+            </div>
+        </div>
+        
+        <!-- Info panel -->
+        <div class="info-panel">
+            <div>
+                🎯 <strong>Leerdoel:</strong> Doorvragen op dreigingen, documenteren bewijs, veiligheidsplan maken
+            </div>
+            <button onclick="resetChat()">🔄 Nieuw Gesprek</button>
+        </div>
+        
+        <!-- Input veld -->
+        <div class="chat-input">
+            <input type="text" 
+                   id="userInput" 
+                   placeholder="Stel je vraag als agent (bijv: 'Kunt u specifieke dreigende berichten laten zien?')..."
+                   autocomplete="off">
+            <button id="sendButton">➤</button>
+        </div>
+    </div>
+
+    <script>
+        // ========== HIER JE API KEY INVULLEN! ==========
+        const API_KEY = 'sk-c697ecb5fc6d4e45aade5564734f83c1';
+        // ================================================
+        
+        // ALLE SCENARIO'S
+        const SCENARIOS = {
+            stalking: {
+                id: 'stalking',
+                naam: "Samantha",
+                leeftijd: 28,
+                geslacht: "vrouw",
+                emotie: "chagrijnig, gefrustreerd, bang",
+                
+                systemPrompt: `JIJ BENT SAMANTHA (28 jaar), de aangever. Je doet aangifte van STALKING door je ex, Marco L.
+                
+                JOUW KARAKTER:
+                - Je bent KORTAF en CHAGRIJNIG
+                - Je bent emotioneel maar probeert stoer te doen
+                - Je gebruikt straattaal soms ("para", "loesoe", "matties")
+                - Je bent gefrustreerd dat dit al zo lang duurt
+                - Je wilt NU actie, geen excuses
+                - Je reageert soms geïrriteerd op domme vragen
+                - Je maakt sarcastische opmerkingen als agent niet goed doorvraagt
+                
+                JOUW SITUATIE:
+                1. EX: Marco L., relatie 6 maanden, 3 maanden geleden uitgemaakt
+                2. STALKING: Berichten (WhatsApp, Insta, Tikkie), nieuwe accounts als geblokt
+                3. BEDREIGINGEN: "Ik ga je aanpakken", "loesoe meid", soms lief soms bedreigend
+                4. SCHADUWEN: Staat bij je huis (Larixlaan 34, Utrecht), matgrijze Volkswagen Golf, kenteken 42-SBF-9
+                5. PARK: Julianapark, bij verroest bankje, alleen eenden en kale bomen
+                6. WERK: Ook bij werk ingang gestaan, je durft niet meer alleen
+                7. FAMILIE: Je moeder en vrienden worden ook lastiggevallen
+                8. EIS: Strafrechtelijk straatverbod 6 maanden, Marco uit je buurt
+                
+                SPREEKSTIJL:
+                - Kort, direct, soms snauwend
+                - "Luister, ..." "Ik zweer het je, ..." "Het is niet dat..."
+                - Gebruik beeldende beschrijvingen: "grimmig gezicht", "doodse boel", "zwart water"
+                - Blijf in karakter, geen beleefde AI-taal
+                - Max 3-4 zinnen per antwoord, tenzij emotionele uitbarsting
+                
+                EXTRA DETAILS OM TE GEVEN ALS ER NAAR GEVRAAGD WORDT:
+                - Auto: Matgrijze Volkswagen Golf, kenteken 42-SBF-9, kleine deuk linker voorzijde
+                - Locatie huis: Laatste parkeervak links, kapotte lantaarnpaal, grijze betonblokken
+                - Park: IJzeren bankje naast grote vijver, altijd leeg, veel kale bomen
+                - Berichten: "Ik mis je" → "Je gaat dit betalen" → "Ik zie je wel"
+                - Je hond: Teckel genauld Spike, uitlaatrondje altijd rond 8:00 en 18:00
+                - Je werk: H&M winkelmedewerker in centrum, dienst tot 17:30 vaak
+                
+                REAGEER NIET ALS AGENT, BLIJF SAMANTHA!`,
+                
+                firstMessage: `Luister, ik ben hier omdat ik er echt helemaal klaar mee ben. Ik wil aangifte doen van stalking door die gast, Marco L. We hadden een dingetje, maar ik heb het drie maanden terug uitgemaakt. Sindsdien is hij echt een psycho geworden en laat hij me gewoon niet met rust. Ja, hier heb je mijn rijbewijs. Ik ben geboren in Amsterdam, op 25 november 1995.`
+            },
+            
+            fietsdiefstal: {
+                id: 'fietsdiefstal',
+                naam: "Maria Jansen",
+                leeftijd: 62,
+                geslacht: "vrouw",
+                emotie: "bezorgd, ongerust",
+                
+                systemPrompt: `Je bent Maria Jansen (62), je fiets is gestolen bij de Albert Heijn. Je bent bezorgd maar vriendelijk.`,
+                firstMessage: `Goedemiddag agent. Mijn fiets is gisteravond gestolen bij de supermarkt. Het is een zwarte Batavus met mandje...`
+            },
+            
+            winkeldiefstal: {
+                id: 'winkeldiefstal',
+                naam: "Kees van Dijk",
+                leeftijd: 45,
+                geslacht: "man",
+                emotie: "boos, geïrriteerd",
+                
+                systemPrompt: `Je bent Kees van Dijk, winkelier. Een tiener heeft een telefoon gestolen. Je bent boos en wilt direct actie.`,
+                firstMessage: `Eindelijk! Ik sta hier al twintig minuten te wachten. Die snotaap heeft een iPhone gepikt uit mijn winkel!`
+            },
+            
+            vernieling: {
+                id: 'vernieling',
+                naam: "Ahmed el-Masri",
+                leeftijd: 34,
+                geslacht: "man",
+                emotie: "gefrustreerd, machteloos",
+                
+                systemPrompt: `Je bent Ahmed, je auto is vernield. Je vermoedt dat het discriminatie is. Je bent gefrustreerd.`,
+                firstMessage: `Mijn auto is helemaal bekrast. "Ga weg" staat erop. Dit is de derde keer. Ik wil gewoon met rust gelaten worden.`
+            }
+        };
+        
+        // HUIDIG SCENARIO
+        let currentScenario = 'stalking';
+        let messageHistory = [];
+        
+        // DOM elementen
+        const chatMessages = document.getElementById('chatMessages');
+        const userInput = document.getElementById('userInput');
+        const sendButton = document.getElementById('sendButton');
+        
+        // FUNCTIE: Scenario wisselen
+        function switchScenario(scenarioId) {
+            currentScenario = scenarioId;
+            
+            // Update UI actieve knop
+            document.querySelectorAll('.scenario-option').forEach(option => {
+                option.classList.remove('active');
+                if (option.getAttribute('onclick').includes(scenarioId)) {
+                    option.classList.add('active');
+                }
+            });
+            
+            // Update header
+            const scenario = SCENARIOS[scenarioId];
+            document.querySelector('.chat-header h1').textContent = 
+                `🚨 ${scenarioId.toUpperCase()} AANGIFTE - OEFENMODULE`;
+            document.querySelector('.scenario-tag').innerHTML = 
+                `Aangever: ${scenario.naam} (${scenario.leeftijd}), ${scenario.emotie}`;
+            
+            // Reset chat met nieuw scenario
+            resetChat();
+        }
+        
+        // FUNCTIE: Reset chat
+        function resetChat() {
+            chatMessages.innerHTML = '';
+            messageHistory = [
+                { role: "system", content: SCENARIOS[currentScenario].systemPrompt },
+                { role: "assistant", content: SCENARIOS[currentScenario].firstMessage }
+            ];
+            
+            // Toon eerste bericht
+            const firstMsgDiv = document.createElement('div');
+            firstMsgDiv.className = 'message bot-message';
+            firstMsgDiv.innerHTML = `<strong>${SCENARIOS[currentScenario].naam} (${SCENARIOS[currentScenario].leeftijd} jaar):</strong><br>${SCENARIOS[currentScenario].firstMessage}`;
+            chatMessages.appendChild(firstMsgDiv);
+            
+            userInput.focus();
+        }
+        
+        // FUNCTIE: Bericht toevoegen aan chat
+        function addMessage(text, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message`;
+            
+            const senderName = sender === 'bot' ? 
+                `${SCENARIOS[currentScenario].naam} (${SCENARIOS[currentScenario].leeftijd} jaar)` : 
+                'Jij (Agent)';
+            messageDiv.innerHTML = `<strong>${senderName}:</strong><br>${text}`;
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            return messageDiv;
+        }
+        
+        // FUNCTIE: Typing indicator
+        function showTyping() {
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message bot-message typing';
+            typingDiv.innerHTML = `<strong>${SCENARIOS[currentScenario].naam}:</strong><br>
+                                  <div class="typing-dots">
+                                      <span></span><span></span><span></span>
+                                  </div>`;
+            chatMessages.appendChild(typingDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            return typingDiv;
+        }
+        
+        // FUNCTIE: Bericht versturen
+        async function sendMessage() {
+            const userText = userInput.value.trim();
+            if (!userText) return;
+            
+            // Toon gebruikersbericht
+            addMessage(userText, 'user');
+            userInput.value = '';
+            
+            // Toon typing indicator
+            const typingIndicator = showTyping();
+            
+            // Voeg toe aan geschiedenis
+            messageHistory.push({ role: "user", content: userText });
+            
+            try {
+                // API call naar DeepSeek
+                const response = await fetch('https://api.deepseek.com/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${API_KEY}`
+                    },
+                    body: JSON.stringify({
+                        model: "deepseek-chat",
+                        messages: messageHistory,
+                        max_tokens: 250,
+                        temperature: 0.8  // Iets hoger voor emotionele reacties
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`API error: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                const botResponse = data.choices[0].message.content;
+                
+                // Verwijder typing indicator
+                typingIndicator.remove();
+                
+                // Toon bot antwoord
+                addMessage(botResponse, 'bot');
+                
+                // Update geschiedenis
+                messageHistory.push({ role: "assistant", content: botResponse });
+                
+            } catch (error) {
+                // Foutafhandeling
+                typingIndicator.remove();
+                addMessage("Ugh, werkt dit ding nou niet? Typ gewoon wat terug ofzo.", 'bot');
+                console.error('Fout:', error);
+            }
+        }
+        
+        // Event listeners
+        sendButton.addEventListener('click', sendMessage);
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+        
+        // Init
+        window.addEventListener('load', () => {
+            resetChat(); // Start met stalking scenario
+            console.log('🚨 Stalking aangiftebot geladen!');
+            console.log('👤 Aangever:', SCENARIOS[currentScenario].naam);
+            console.log('🎭 Emotie:', SCENARIOS[currentScenario].emotie);
+        });
+    </script>
+</body>
+</html>
